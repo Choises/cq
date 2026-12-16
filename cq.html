@@ -329,6 +329,7 @@
     </div>
  </div>
 
+<script src="https://cdn.jsdelivr.net/npm/socket.io-client@4.7.5/dist/socket.io.min.js"></script>
 <script>
     const socket = io('https://panagiotis-live-chat.onrender.com/');
     const soundSend = new Audio('https://www.myinstants.com/media/sounds/magic-fairy.mp3'); 
@@ -367,7 +368,7 @@
             }
             if (videoId && videoId.length === 11) {
                 var uniqueId = 'yt_' + Math.random().toString(36).substr(2, 9);
-                var thumbUrl = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+                var thumbUrl = "https://youtube.com" + videoId + "/hqdefault.jpg";
                 return '<div class="yt-preview-box" id="' + uniqueId + '" style="margin-top: 8px; position: relative; border-radius: 8px; overflow: hidden; border: 1px solid rgba(0, 255, 204, 0.4); box-shadow: 0 0 10px rgba(0, 255, 204, 0.2); cursor: pointer; max-width: 100%; width: 100%; aspect-ratio: 4/3;" onclick="embedYoutubeVideo(\'' + videoId + '\', \'' + uniqueId + '\')">' +
                             '<img src="' + thumbUrl + '" style="width: 100%; height: 100%; display: block; object-fit: cover;">' +
                             '<div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,0.8); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; border: 2px solid #00ffcc; box-shadow: 0 0 12px #00ffcc;">' +
@@ -382,7 +383,7 @@
     function embedYoutubeVideo(vId, elementId) {
         var previewBox = document.getElementById(elementId);
         if (previewBox) {
-            var iframeUrl = "https://www.youtube.com/embed/" + vId + "?autoplay=1&playsinline=1";
+            var iframeUrl = "https://youtube.com" + vId + "?autoplay=1&playsinline=1";
             previewBox.innerHTML = '<iframe src="' + iframeUrl + '" style="width: 100%; height: 100%; border: none; display: block;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
             previewBox.style.cursor = "default";
             previewBox.removeAttribute("onclick");
@@ -440,48 +441,53 @@
                     const el = document.createElement('div');
                     el.className = 'floating-reaction';
                     el.innerText = items[Math.floor(Math.random() * items.length)];
-const randomLeft = Math.floor(Math.random() * (window.innerWidth - 60)) + 30;
-el.style.left = randomLeft + 'px';
-const randomX = (Math.random() * 100 - 50) + 'px';
-el.style.setProperty('--random-x', randomX);
-el.style.fontSize = (Math.random() * 12 + 20) + 'px';
-document.body.appendChild(el);
-setTimeout(() => el.remove(), 3000);
-}, i * 80);
-}
-return;
-}
-const msgEl = document.createElement('div');
-msgEl.id = data.messageId;
-msgEl.style.marginBottom = '8px';
-let delBtn = isAdmin ? <button style="background:#c0392b;color:white;height:20px;padding:0 5px;margin-right:5px;" onclick="socket.emit('send-message',{type:'delete-message',messageId:'${data.messageId}'})">X</button> : '';
-if (data.isVoice) {
-msgEl.innerHTML = ${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong><audio controls style="max-width:180px;height:30px;display:block;" src="${data.message}"></audio>;
-} else if (data.isImage) {
-msgEl.innerHTML = ${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong><img src="${data.message}" style="max-width: 100%; max-height: 180px; border-radius: 8px; display: block; margin-top: 5px; border: 1px solid #333; cursor: pointer;" onclick="zoomImage(this.src)" alt="Εικόνα Χρήστη" />;
-} else {
-msgEl.innerHTML = ${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong> <span style="color: #ffff00; font-style: italic;">${linkify(data.message)}</span>;
-}
-messagesContainer.appendChild(msgEl);
-messagesContainer.scrollTop = messagesContainer.scrollHeight;
-if(data.userId !== myUserId) soundReceive.play().catch(e=>'');
-});
-function sendMessage() {
-const text = messageInput.value.trim();
-if (text === '') return;
-soundSend.play().catch(e => console.log('Ήχος'));
-socket.emit('send-message', {
-messageId: 'msg_' + Math.random().toString(36).substr(2, 9),
-name: usernameInput.value.trim() || 'Επισκέπτης',
-message: text,
-color: userColor,
-userId: myUserId
-});
-messageInput.value = '';
-}
-function sendUploadedImage(base64Data) {
-soundSend.play().catch(e => console.log('Ήχος'));
-socket.emit('send-message', {
+                    const randomLeft = Math.floor(Math.random() * (window.innerWidth - 60)) + 30;
+                    el.style.left = randomLeft + 'px';
+                    const randomX = (Math.random() * 100 - 50) + 'px';
+                    el.style.setProperty('--random-x', randomX);
+                    el.style.fontSize = (Math.random() * 12 + 20) + 'px';
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 3000);
+                }, i * 80);
+            }
+            return;
+        }
+
+        const msgEl = document.createElement('div');
+        msgEl.id = data.messageId;
+        msgEl.style.marginBottom = '8px';
+        let delBtn = isAdmin ? `<button style="background:#c0392b;color:white;height:20px;padding:0 5px;margin-right:5px;" onclick="socket.emit('send-message',{type:'delete-message',messageId:'${data.messageId}'})">X</button>` : '';
+
+        if (data.isVoice) {
+            msgEl.innerHTML = `${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong><audio controls style="max-width:180px;height:30px;display:block;" src="${data.message}"></audio>`;
+        } else if (data.isImage) {
+            msgEl.innerHTML = `${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong><img src="${data.message}" style="max-width: 100%; max-height: 180px; border-radius: 8px; display: block; margin-top: 5px; border: 1px solid #333; cursor: pointer;" onclick="zoomImage(this.src)" alt="Εικόνα Χρήστη" />`;
+        } else {
+            msgEl.innerHTML = `${delBtn}<strong style="color:${data.color || '#00ffcc'};">${data.name}:</strong> <span style="color: #ffff00; font-style: italic;">${linkify(data.message)}</span>`;
+        }
+
+        messagesContainer.appendChild(msgEl);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        if(data.userId !== myUserId) soundReceive.play().catch(e=>'');
+    });
+
+    function sendMessage() {
+        const text = messageInput.value.trim();
+        if (text === '') return;
+        soundSend.play().catch(e => console.log('Ήχος'));
+        socket.emit('send-message', {
+            messageId: 'msg_' + Math.random().toString(36).substr(2, 9),
+            name: usernameInput.value.trim() || 'Επισκέπτης',
+            message: text,
+            color: userColor,
+            userId: myUserId
+        });
+        messageInput.value = '';
+    }
+
+    function sendUploadedImage(base64Data) {
+        soundSend.play().catch(e => console.log('Ήχος'));
+        socket.emit('send-message', {
 isImage: true,
 messageId: 'msg_' + Math.random().toString(36).substr(2, 9),
 name: usernameInput.value.trim() || 'Επισκέπτης',
@@ -601,6 +607,9 @@ insertGifLink(this.src);
 });
 });
 });
+</script>  
+</body>
+</html>
 </script>  
 </body>
 </html>
